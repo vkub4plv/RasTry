@@ -75,7 +75,65 @@ graph LR
 ```
 
 #### Opis przypadków użycia
-TODO
+
+Przypadek użycia: Przetwórz obraz
+Ścieżka podstawowa
+
+| Aktor Główny | Krok | Akcja                                                                    |
+| ------------ | ---- | ------------------------------------------------------------------------ |
+| System       | 1    | Wyświetla interfejs aplikacji                                            |
+| Użytkownik   | 2    | Wybiera opcję wgrywania obrazu                                           |
+| System       | 3    | Wyświetla okno wyboru pliku                                              |
+| Użytkownik   | 4    | Wybiera prawidłowy plik obrazu                                           |
+| System       | 5    | Weryfikuje czy wgrany plik jest obrazem                                  |
+| System       | 6    | Wyświetla podgląd wgranego obrazu                                        |
+| Użytkownik   | 7    | Wybiera pożądany filtr                                                   |
+| System       | 8    | Wyświetla zaktualizowany podgląd obrazu z użytym filtrem                 |
+| System       | 9    | Wyświetla dostępne parametry filtru                                      |
+| Użytkownik   | 10   | Ustawia parametry filtru z prawidłowego zakresu                          |
+| System       | 11   | Weryfikuje poprawność wprowadzonych parametrów                           |
+| System       | 12   | Wyświetla zaktualizowany pogląd obrazu ze zmienionymi parametrami filtru |
+
+Ścieżka alternatywna
+
+| Aktor Główny | Krok  | Akcja                                                                                 | Powrót |
+| ------------ | ----- | ------------------------------------------------------------------------------------- | ------ |
+| Użytkownik   | 4a_1  | Wybiera plik niebędący obrazem                                                        |        |
+| System       | 4a_2  | Wyświetla informacje o konieczności wyboru pliku o odpowiednim rozszerzeniu           | 3      |
+| Użytkownik   | 10a_1 | Wybiera parametry spoza dostępnego zakresu                                            |        |
+| System       | 10a_2 | Ustawia wartość maksymalną / minimalną parametru w zależności od wprowadzonych danych | 11     |
+
+Przypadek użycia: Wczytaj ustawienia filtrów z pliku
+Ścieżka podstawowa
+
+| Aktor Główny | Krok | Akcja                                                                         |
+| ------------ | ---- | ----------------------------------------------------------------------------- |
+| System       | 1    | Wyświetla interfejs aplikacji                                                 |
+| Użytkownik   | 2    | Wybiera opcję wgrywania obrazu                                                |
+| System       | 3    | Wyświetla okno wyboru pliku                                                   |
+| Użytkownik   | 4    | Wybiera prawidłowy plik obrazu                                                |
+| System       | 5    | Weryfikuje czy wgrany plik jest obrazem                                       |
+| System       | 6    | Wyświetla podgląd wgranego obrazu                                             |
+| Użytkownik   | 7    | Wybiera opcję wgrywania ustawień filtrów z pliku                              |
+| System       | 8    | Wyświetla okno wyboru pliku ustawień filtrów                                  |
+| Użytkownik   | 9    | Wybiera prawidłowy plik ustawień filtrów                                      |
+| System       | 10   | Weryfikuje czy wgrany plik zawiera ustawienia filtrów                         |
+| System       | 11   | Weryfikuje czy parametry filtrów z wgranego pliku są w prawidłowym zakresie   |
+| System       | 12   | Wprowadza ustawienia filtrów z pliku do aplikacji                             |
+| System       | 13   | Wyświetla zaktualizowany podgląd obrazu ze zastosowanymi ustawieniami filtrów |
+
+Ścieżka alternatywna
+
+| Aktor Główny | Krok  | Akcja                                                                                         | Powrót |
+| ------------ | ----- | --------------------------------------------------------------------------------------------- | ------ |
+| Użytkownik   | 4a_1  | Wybiera plik niebędący obrazem                                                                |        |
+| System       | 4a_2  | Wyświetla informacje o konieczności wyboru pliku o odpowiednim rozszerzeniu                   | 3      |
+| Użytkownik   | 9a_1  | Wybiera plik niezawierający ustawień filtrów                                                  |        |
+| System       | 9a_2  | Wyświetla informacje o konieczności wyboru pliku zawierającego odpowiednie ustawienia filtrów | 8      |
+| Użytkownik   | 9b_1  | Wybiera plik zawierający nieprawidłowe filtry                                                 |        |
+| System       | 9b_2  | Wyświetla informacje o konieczności wyboru pliku zawierającego odpowiednie filtry             | 8      |
+| System       | 11a_1 | Stwierdza, iż wartość parametru wykracza poza przyjęty zakres                                 |        |
+| System       | 11a_2 | Ustawia wartość maksymalną / minimalną parametru w zależności od wprowadzonych danych         | 12     |
 
 ### 4. Wymagania funkcjonalne i niefunkcjonalne
 
