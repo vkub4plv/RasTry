@@ -5,7 +5,7 @@
 ## Etap I
 
 ### 1. Wstępny opis działania programu
-TODO
+  Aplikacja do równoległego przetwarzania obrazów rastrowych. Aplikacja zakłada implementację kilku podstawowych operacji na obrazie i możliwość łatwego rozbudowania o kolejne. Przetwarzanie obrazów realizowane będzie za pomocą framework’u OpenCL, a także biblioteki OpenCV. Planowana jest implementacja wykrywania tekstu na wgrywanych obrazach za pomocą OCR. 
 
 ### 2. Analiza MoSCoW
 
@@ -76,7 +76,7 @@ graph LR
 
 #### Opis przypadków użycia
 
-Przypadek użycia: Przetwórz obraz
+##### Przypadek użycia: Przetwórz obraz
 Ścieżka podstawowa
 
 | Aktor Główny | Krok | Akcja                                                                    |
@@ -96,14 +96,16 @@ Przypadek użycia: Przetwórz obraz
 
 Ścieżka alternatywna
 
-| Aktor Główny | Krok  | Akcja                                                                                 | Powrót |
-| ------------ | ----- | ------------------------------------------------------------------------------------- | ------ |
-| Użytkownik   | 4a_1  | Wybiera plik niebędący obrazem                                                        |        |
-| System       | 4a_2  | Wyświetla informacje o konieczności wyboru pliku o odpowiednim rozszerzeniu           | 3      |
-| Użytkownik   | 10a_1 | Wybiera parametry spoza dostępnego zakresu                                            |        |
-| System       | 10a_2 | Ustawia wartość maksymalną / minimalną parametru w zależności od wprowadzonych danych | 11     |
+| Aktor Główny | Krok  | Akcja                                                                                | Powrót |
+| ------------ | ----- |------------------------------------------------------------------------------------- | ------ |
+| Użytkownik   | 4a_1  | Wybiera plik niebędący obrazem                                                       |        |
+| System       | 4a_2  | Wyświetla informacje o konieczności wyboru pliku o odpowiednim rozszerzeniu          |   3    |
+| Użytkownik   | 10a_1 | Wybiera parametry spoza dostępnego zakresu                                           |        |
+| System       | 10a_2 | Ustawia wartość maksymalną/minimalną parametru w zależności od wprowadzonych danych  |   11   |
 
-Przypadek użycia: Wczytaj ustawienia filtrów z pliku
+***
+
+##### Przypadek użycia: Wczytaj ustawienia filtrów z pliku
 Ścieżka podstawowa
 
 | Aktor Główny | Krok | Akcja                                                                         |
@@ -124,24 +126,35 @@ Przypadek użycia: Wczytaj ustawienia filtrów z pliku
 
 Ścieżka alternatywna
 
-| Aktor Główny | Krok  | Akcja                                                                                         | Powrót |
-| ------------ | ----- | --------------------------------------------------------------------------------------------- | ------ |
-| Użytkownik   | 4a_1  | Wybiera plik niebędący obrazem                                                                |        |
-| System       | 4a_2  | Wyświetla informacje o konieczności wyboru pliku o odpowiednim rozszerzeniu                   | 3      |
-| Użytkownik   | 9a_1  | Wybiera plik niezawierający ustawień filtrów                                                  |        |
-| System       | 9a_2  | Wyświetla informacje o konieczności wyboru pliku zawierającego odpowiednie ustawienia filtrów | 8      |
-| Użytkownik   | 9b_1  | Wybiera plik zawierający nieprawidłowe filtry                                                 |        |
-| System       | 9b_2  | Wyświetla informacje o konieczności wyboru pliku zawierającego odpowiednie filtry             | 8      |
-| System       | 11a_1 | Stwierdza, iż wartość parametru wykracza poza przyjęty zakres                                 |        |
-| System       | 11a_2 | Ustawia wartość maksymalną / minimalną parametru w zależności od wprowadzonych danych         | 12     |
+| Aktor Główny | Krok  | Akcja                                                                                          | Powrót |
+| ------------ | ----- |----------------------------------------------------------------------------------------------- | ------ |
+| Użytkownik   | 4a_1  | Wybiera plik niebędący obrazem                                                                 |        |
+| System       | 4a_2  | Wyświetla informacje o konieczności wyboru pliku o odpowiednim rozszerzeniu                    |   3    |
+| Użytkownik   | 9a_1  | Wybiera plik niezawierający ustawień filtrów                                                   |        |
+| System       | 9a_2  | Wyświetla informacje o konieczności wyboru pliku zawierającego odpowiednie ustawienia filtrów  |   8    |
+| Użytkownik   | 9b_1  | Wybiera plik zawierający nieprawidłowe filtry                                                  |        |
+| System       | 9b_2  | Wyświetla informacje o konieczności wyboru pliku zawierającego odpowiednie filtry              |   8    |
+| System       | 11a_1 | Stwierdza, iż wartość parametru wykracza poza przyjęty zakres                                  |        |
+| System       | 11a_2 | Ustawia wartość maksymalną / minimalną parametru w zależności od wprowadzonych danych          |   12   |
 
 ### 4. Wymagania funkcjonalne i niefunkcjonalne
 
 #### Wymagania funkcjonalne:
-TODO
+
+- Przetwarzanie równoległe
+- Wczytywanie obrazów
+- Przetwarzanie obrazów
+- Wybór filtrów wraz z parametrami
+- Zapis przetworzonego obrazu do pliku
+- Automatycznie generowany podgląd przetworzonego obrazu z wybranymi filtrami
+
 
 #### Wymagania niefunkcjonalne:
-TODO
+
+- Wydajne przetwarzanie obrazów przy użyciu równoległego przetwarzania
+- Skalowanie aplikacji
+- Łatwość w użyciu
+- Przetwarzanie jednego obrazu równocześnie
 
 ### 5. System kontroli wersji i hosting
 - **System kontroli wersji:** GitHub
@@ -149,3 +162,4 @@ TODO
 ### 6. Raport z metodologii programowania zwinnego
 - **Platforma do zarządzania projektem:** Jira
 - **Link do boardu:** [Jira Board](https://ireneuszk16.atlassian.net/jira/software/projects/ADGR/boards/34)
+
