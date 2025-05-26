@@ -1,6 +1,6 @@
 [![Open in Codespaces](https://classroom.github.com/assets/launch-codespace-2972f46106e565e64193e422d61a12cf1da4916b45550586e14ef0a7c637dd04.svg)](https://classroom.github.com/open-in-codespaces?assignment_repo_id=18780601)
 
-# Grafika Wektorowa - Dokumentacja
+# Równoległe przetwarzanie obrazów rastrowych - Dokumentacja
 
 ## Etap I
 
@@ -68,10 +68,10 @@ graph LR
   case06 <-.->|&lt;&lt;Extend&gt;&gt;| case18
   case13 <-.->|&lt;&lt;Extend&gt;&gt;| case21
   case13 -.->|&lt;&lt;Include&gt;&gt;| case22
-  subgraph Grafika_Wektorowa
+  subgraph Równoległe_przetwarzanie_obrazów_rastrowych
   case01; case02; case03; case04; case05; case06; case11; case12; case13; case14; case15; case16; case17; case18; case21; case22
   end
-  actor2 -.-> Grafika_Wektorowa 
+  actor2 -.-> Równoległe_przetwarzanie_obrazów_rastrowych
 ```
 
 #### Opis przypadków użycia
