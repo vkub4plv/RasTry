@@ -2,10 +2,10 @@ from PyQt5.QtWidgets import (
     QMainWindow, QAction, QFileDialog, QLabel, QVBoxLayout, QWidget,
     QPushButton, QHBoxLayout, QComboBox, QMessageBox,
     QFormLayout, QSpinBox, QDoubleSpinBox, QLineEdit, QCheckBox,
-    QGroupBox, QListWidget, QListWidgetItem, QAbstractItemView, QFrame, QListView
+    QGroupBox, QListWidget, QListWidgetItem, QAbstractItemView, QFrame, QListView, QStyle, QSizePolicy
 )
 from PyQt5.QtGui import QPixmap, QImage, QIcon
-from PyQt5.QtCore import Qt, QTimer, QSize
+from PyQt5.QtCore import Qt, QTimer, QSize, QEvent
 
 import numpy as np
 import cv2
@@ -23,6 +23,9 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("RasTry")
+
+        # Allow drag‐and‐drop of image files onto the window
+        self.setAcceptDrops(True)
 
         self.image_doc = ImageDocument()
         self.history = HistoryManager()
@@ -44,6 +47,8 @@ class MainWindow(QMainWindow):
         self._update_filter_list()
         self.update_undo_redo_buttons()
         self._update_filter_add_enabled()
+
+        self.groupbox_committed.installEventFilter(self)
 
     def _setup_ui(self):
         self.central_widget = QWidget()
@@ -107,18 +112,50 @@ class MainWindow(QMainWindow):
         center_panel = QVBoxLayout()
         self.image_row = QHBoxLayout()
         self.groupbox_committed = QGroupBox("Original")
+        self.groupbox_committed.setSizePolicy(
+            QSizePolicy.Expanding, QSizePolicy.Expanding
+        )
         groupbox_committed_layout = QVBoxLayout(self.groupbox_committed)
-        self.label_committed = QLabel("No image loaded.", alignment=Qt.AlignCenter)
-        self.label_committed.setMinimumSize(300, 300)
+        # Placeholder shown when no image is loaded
+        groupbox_committed_layout.insertStretch(0, 1)
+        self.placeholder_committed = QWidget()
+        self.placeholder_committed.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        ph_layout = QVBoxLayout(self.placeholder_committed)
+        ph_layout.setContentsMargins(0, 0, 0, 0)
+        ph_layout.setSpacing(5)
+        ph_layout.setAlignment(Qt.AlignCenter)
+        self.label_committed_text = QLabel("Select a file or drag and drop", alignment=Qt.AlignCenter)
+        self.label_committed_icon = QLabel(alignment=Qt.AlignCenter)
+        folder_icon = self.style().standardIcon(QStyle.SP_DirOpenIcon)
+        self.label_committed_icon.setPixmap(folder_icon.pixmap(QSize(64, 64)))
+        ph_layout.addWidget(self.label_committed_text)
+        ph_layout.addWidget(self.label_committed_icon)
+        self.placeholder_committed.setMinimumWidth(300)
+
+        groupbox_committed_layout.addWidget(self.placeholder_committed)
+        self.label_committed = QLabel(alignment=Qt.AlignCenter)
+        self.label_committed.setMinimumWidth(300)
+        self.label_committed.setSizePolicy(
+            QSizePolicy.Expanding,
+            QSizePolicy.Expanding
+        )
         groupbox_committed_layout.addWidget(self.label_committed)
-        self.image_row.addWidget(self.groupbox_committed)
+        groupbox_committed_layout.addStretch(1)
+        self.image_row.addWidget(self.groupbox_committed, 1)
 
         self.groupbox_preview = QGroupBox("Preview (All Filters Applied)")
+        self.groupbox_preview.setSizePolicy(
+            QSizePolicy.Expanding, QSizePolicy.Expanding
+        )
         groupbox_preview_layout = QVBoxLayout(self.groupbox_preview)
         self.label_preview = QLabel("No preview.", alignment=Qt.AlignCenter)
-        self.label_preview.setMinimumSize(300, 300)
+        self.label_preview.setSizePolicy(
+            QSizePolicy.Expanding, QSizePolicy.Expanding
+        )
         groupbox_preview_layout.addWidget(self.label_preview)
-        self.image_row.addWidget(self.groupbox_preview)
+        self.label_preview.setMinimumSize(300, 300)
+        groupbox_preview_layout.setStretch(0, 1)
+        self.image_row.addWidget(self.groupbox_preview, 1)
         center_panel.addLayout(self.image_row)
         center_panel.addStretch()
 
@@ -129,7 +166,7 @@ class MainWindow(QMainWindow):
         right_panel.addWidget(history_label)
         self.history_list = QListWidget()
         self.history_list.setSelectionMode(QAbstractItemView.SingleSelection)
-        self.history_list.setMinimumWidth(260)
+        self.history_list.setMinimumWidth(300)
         right_panel.addWidget(self.history_list)
         right_panel.addStretch()
 
@@ -161,6 +198,14 @@ class MainWindow(QMainWindow):
         self.undo_button.clicked.connect(self.undo)
         self.redo_button.clicked.connect(self.redo)
         self.queue_list.itemClicked.connect(self.on_queue_item_clicked)
+
+    def eventFilter(self, obj, event):
+        if (obj is self.groupbox_committed
+            and event.type() == QEvent.MouseButtonPress
+            and self.image_doc.get_image() is None):
+            self.open_image()
+            return True
+        return super().eventFilter(obj, event)
 
     def _update_filter_list(self):
         self.filter_combo.clear()
@@ -343,26 +388,51 @@ class MainWindow(QMainWindow):
 
     def open_image(self):
         options = QFileDialog.Options()
-        file_name, _ = QFileDialog.getOpenFileName(self, "Open Image", "", "Images (*.png *.jpg *.bmp)",
-                                                   options=options)
+        file_name, _ = QFileDialog.getOpenFileName(
+            self, "Open Image", "",
+            "Images (*.png *.jpg *.jpeg *.bmp *.tiff *.tif *.gif);;All Files (*)",
+            options=options
+        )
         if file_name:
-            self.image_doc.load_image(file_name)
-            img = self.image_doc.get_image()
-            self._committed_image = img.copy() if img is not None else None
-            self._display_committed(self._committed_image)
-            self.debounced_update_preview()
-            self._update_filter_add_enabled()
-            self.filter_queue.clear()
-            self._filter_instance_counts = {}
-            self._filter_name_next_number = {}
-            self.history._undo_stack.clear()
-            self.history._redo_stack.clear()
-            self.history_display = []
-            self._current_history_index = -1
-            self.update_queue_display()
-            self.update_undo_redo_buttons()
-            self.update_history_display()
-            self.filter_combo.setCurrentIndex(0)
+            self._load_image(file_name)
+
+    def _load_image(self, file_path):
+        """Common logic after selecting or dropping a file."""
+        self.image_doc.load_image(file_path)
+        img = self.image_doc.get_image()
+        self._committed_image = img.copy() if img is not None else None
+        self._display_committed(self._committed_image)
+        self.debounced_update_preview()
+        self._update_filter_add_enabled()
+        self.filter_queue.clear()
+        self._filter_instance_counts.clear()
+        self._filter_name_next_number.clear()
+        self.history._undo_stack.clear()
+        self.history._redo_stack.clear()
+        self.history_display.clear()
+        self._current_history_index = -1
+        self.update_queue_display()
+        self.update_undo_redo_buttons()
+        self.update_history_display()
+        self.filter_combo.setCurrentIndex(0)
+
+    def dragEnterEvent(self, event):
+        if event.mimeData().hasUrls():
+            for url in event.mimeData().urls():
+                if url.isLocalFile():
+                    ext = os.path.splitext(url.toLocalFile())[1].lower()
+                    if ext in ('.png', '.jpg', '.jpeg', '.bmp', '.tiff', '.tif', '.gif'):
+                        event.acceptProposedAction()
+                        return
+        event.ignore()
+
+    def dropEvent(self, event):
+        if event.mimeData().hasUrls():
+            file_path = event.mimeData().urls()[0].toLocalFile()
+            self._load_image(file_path)
+            event.acceptProposedAction()
+        else:
+            event.ignore()
 
     def _update_filter_add_enabled(self):
         image_loaded = self.image_doc.get_image() is not None
@@ -376,7 +446,11 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Warning", "No image to save!")
             return
         options = QFileDialog.Options()
-        file_name, _ = QFileDialog.getSaveFileName(self, "Save Image", "", "Images (*.png *.jpg *.bmp)", options=options)
+        file_name, _ = QFileDialog.getSaveFileName(
+            self, "Save Image", "",
+            "PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp);;TIFF (*.tiff *.tif);;GIF (*.gif)",
+            options=options
+        )
         if file_name:
             self.image_doc.save_image(file_name)
 
@@ -438,9 +512,17 @@ class MainWindow(QMainWindow):
 
     def _display_committed(self, img: np.ndarray):
         if img is None:
-            self.label_committed.setText("No image loaded.")
-            self.label_committed.setPixmap(QPixmap())
-            return
+            self.placeholder_committed.show()
+            self.label_committed.hide()
+            self.placeholder_committed.setMinimumWidth(300)
+            self.placeholder_committed.setMinimumHeight(0)
+            self.label_committed.setMinimumHeight(0)
+        else:
+            self.placeholder_committed.hide()
+            self.label_committed.show()
+            self.label_committed.setMinimumWidth(300)
+            self.label_committed.setMinimumHeight(300)
+            self.placeholder_committed.setMinimumHeight(0)
         rgb_img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
         h, w, ch = rgb_img.shape
         bytes_per_line = ch * w
