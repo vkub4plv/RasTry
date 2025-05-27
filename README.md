@@ -163,3 +163,25 @@ graph LR
 - **Platforma do zarządzania projektem:** Jira
 - **Link do boardu:** [Jira Board](https://ireneuszk16.atlassian.net/jira/software/projects/ADGR/boards/34)
 
+
+## Etap II
+
+### 1. Projekt zawierający wybrane funkcjonalności
+**Wersja robocza aplikacji zawierająca:**
+
+TODO
+
+### 2. Opis klas i metod
+
+TODO
+
+### 3. Opracowanie koncepcji wizualnej programu – proponowane zastosowanie Figma
+
+[https://www.figma.com/design/NxNfAw8zpcd3zEzIPjav2y/memory?node-id=0-1&p=f&t=y0B6bFHkbsE1IE45-0](https://www.figma.com/design/EWlIDDoXYeZeDpLzaO24Tt/RasTry?node-id=0-1&p=f&t=t2kzhIx3g8HzgJdI-0)
+
+![Screenshot 2025-05-27 060647](https://github.com/user-attachments/assets/b9a464cf-81bd-4f6c-8f21-764b4969267d)
+
+
+### 4. Raport ze stosowania metodologii programowania zwinnego
+- **Platforma do zarządzania projektem:** Jira
+- **Link do boardu:** [Jira Board](https://ireneuszk16.atlassian.net/jira/software/projects/ADGR/boards/34)
