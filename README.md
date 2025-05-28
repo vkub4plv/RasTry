@@ -430,10 +430,10 @@ Filtr wykonujący progowanie obrazu na stałym poziomie (`cv2.threshold`), przek
 
 #### MainWindow
 
-*Opis:*  
+**Opis:**  
 Główna klasa GUI oparta na `QMainWindow`, odpowiadająca za interfejs użytkownika, interakcję z obrazem oraz zarządzanie kolejką filtrów i historią.
 
-*Główne komponenty GUI:*
+**Główne komponenty GUI:**
 
 - **Lewy panel**
   - `QComboBox filter_combo` – lista dostępnych filtrów.
@@ -451,7 +451,7 @@ Główna klasa GUI oparta na `QMainWindow`, odpowiadająca za interfejs użytkow
 - **Prawy panel (historia)**
   - `history_list` – historia operacji (`QListWidget`).
 
-*Funkcje główne:*
+**Funkcje główne:**
 
 - Ładowanie i zapisywanie  
   - `open_image()` – otwarcie obrazu z pliku.  
@@ -470,7 +470,7 @@ Główna klasa GUI oparta na `QMainWindow`, odpowiadająca za interfejs użytkow
 - Podgląd  
   - `debounced_update_preview()` / `_do_update_preview()` – aktualizacja podglądu obrazu po zmianie parametrów.
 
-*Obsługa zdarzeń:*
+**Obsługa zdarzeń:**
 
 - Drag-and-drop  
   - Obsługa przeciągania i upuszczania plików graficznych do `groupbox_committed`.
@@ -478,21 +478,21 @@ Główna klasa GUI oparta na `QMainWindow`, odpowiadająca za interfejs użytkow
 - Zdarzenia GUI  
   - Zmiana filtra, kliknięcia w kolejkę filtrów, użycie przycisków: zastosowania, zapisu, cofnięcia itp.
 
-*Zarządzanie obiektami:*
+**Zarządzanie obiektami:**
 
 - `image_doc` – instancja `ImageDocument` przechowująca bieżący obraz.  
 - `filter_queue` – lista `(FilterPreset, repeat_number)`.  
 - `history` – instancja `HistoryManager` do zarządzania historią zmian.  
 - `filter_combo`, `param_widgets`, `param_layout` – komponenty GUI dynamicznego interfejsu parametrów.
 
-*Parametry filtrów:*  
+**Parametry filtrów:** 
 Dynamicznie budowane formularze dla każdego filtra na podstawie jego schematu (`get_params_schema`), wspierane typy:  
 - `int` → `QSpinBox`  
 - `float` → `QDoubleSpinBox`  
 - `str` → `QLineEdit`  
 - `bool` → `QCheckBox`
 
-*Metody:*
+**Metody:**
 
 - `_add_queue_item_buttons(self, idx, order, fname, show_num, repeat_number)`  
   Tworzy i dodaje przyciski do elementu kolejki: `↑`, `↓` oraz `🗑️`, które umożliwiają przesuwanie i usuwanie filtru. Wyłącza odpowiednie przyciski na początku i końcu listy.
@@ -561,10 +561,10 @@ Dynamicznie budowane formularze dla każdego filtra na podstawie jego schematu (
 
 #### Command
 
-*Opis:*  
+**Opis:** 
 Abstrakcyjna klasa bazowa dla poleceń (command pattern). Definiuje podstawowy interfejs dla poleceń operujących na obrazach, z funkcjami do wykonania, cofania oraz serializacji.
 
-*Metody:*  
+**Metody:**  
 - `execute()` – wykonuje operację.  
 - `undo()` – cofa wykonane działanie.  
 - `to_dict()` – serializuje polecenie do słownika.  
@@ -574,10 +574,10 @@ Abstrakcyjna klasa bazowa dla poleceń (command pattern). Definiuje podstawowy i
 
 #### CompositeFilterStackCommand
 
-*Opis:*  
+**Opis:**  
 Polecenie stosujące zestaw presetów filtrów do obrazu. Obsługuje wykonanie, cofanie i ponowne wykonanie (redo), przechowując stan obrazu przed i po zastosowaniu filtrów.
 
-*Metody:*  
+**Metody:**  
 - `execute()` – stosuje presety filtrów na obrazie lub odtwarza wynik przy ponownym wykonaniu.  
 - `undo()` – przywraca obraz do stanu sprzed wykonania filtrów.  
 - `to_dict()` – serializuje polecenie z listą presetów filtrów.  
@@ -587,10 +587,10 @@ Polecenie stosujące zestaw presetów filtrów do obrazu. Obsługuje wykonanie, 
 
 #### Filter
 
-*Opis:*  
+**Opis:**  
 Abstrakcyjna klasa bazowa dla filtrów obrazów, definiująca interfejs do nakładania filtru oraz pobierania metadanych.
 
-*Metody:*  
+**Metody:**  
 - `apply(image, **kwargs)` – nakłada filtr na obraz.  
 - `get_name()` – zwraca unikalną nazwę filtru.  
 - `get_params_schema()` – zwraca schemat parametrów filtru.
@@ -599,10 +599,10 @@ Abstrakcyjna klasa bazowa dla filtrów obrazów, definiująca interfejs do nakł
 
 #### FilterFactory
 
-*Opis:*  
+**Opis:**  
 Fabryka odpowiedzialna za rejestrację i tworzenie instancji filtrów po nazwie. Automatycznie opakowuje filtry w dekorator wspierający akcelerację OpenCL.
 
-*Metody:*  
+**Metody:**
 - `register_filter(filter_cls)` – rejestruje klasę filtru w fabryce.  
 - `create_filter(name)` – tworzy instancję filtru o podanej nazwie, opakowaną w `OpenCLDecorator`.
 
@@ -610,10 +610,10 @@ Fabryka odpowiedzialna za rejestrację i tworzenie instancji filtrów po nazwie.
 
 #### FilterPreset
 
-*Opis:*  
+**Opis:** 
 Reprezentuje pojedynczy preset filtru z nazwą i parametrami.
 
-*Metody:*  
+**Metody:**  
 - `to_dict()` – serializuje preset do słownika.  
 - `from_dict(cls, d)` – tworzy preset z danych słownikowych.
 
@@ -621,10 +621,10 @@ Reprezentuje pojedynczy preset filtru z nazwą i parametrami.
 
 #### FilterStack
 
-*Opis:*  
+**Opis:**
 Kolekcja presetów filtrów, reprezentująca stos filtrów do zastosowania kolejno.
 
-*Metody:*  
+**Metody:**
 - `add_preset(preset)` – dodaje preset do stosu.  
 - `to_dict()` – serializuje stos do słownika.  
 - `from_dict(cls, d)` – tworzy stos filtrów z danych słownikowych.
@@ -633,10 +633,10 @@ Kolekcja presetów filtrów, reprezentująca stos filtrów do zastosowania kolej
 
 #### HistoryManager
 
-*Opis:*  
+**Opis:**
 Zarządza historią wykonywanych poleceń, umożliwiając operacje cofania i ponawiania (undo/redo).
 
-*Metody:*  
+**Metody:**  
 - `do(command)` – wykonuje polecenie i dodaje je do historii.  
 - `undo()` – cofa ostatnie polecenie.  
 - `redo()` – ponawia ostatnie cofnięte polecenie.  
@@ -647,10 +647,10 @@ Zarządza historią wykonywanych poleceń, umożliwiając operacje cofania i pon
 
 #### ImageDocument
 
-*Opis:*  
+**Opis:**  
 Reprezentuje obraz załadowany do aplikacji wraz z powiązaną ścieżką pliku. Odpowiada za ładowanie i zapisywanie obrazów.
 
-*Metody:*  
+**Metody:** 
 - `load_image(file_path)` – ładuje obraz z pliku (wspiera formaty TIFF, GIF przez Pillow).  
 - `save_image(file_path=None)` – zapisuje obraz do pliku.  
 - `get_image()` – zwraca aktualny obraz.  
@@ -663,10 +663,10 @@ Reprezentuje obraz załadowany do aplikacji wraz z powiązaną ścieżką pliku.
 
 #### OpenCLDecorator
 
-*Opis:*  
+**Opis:**  
 Dekorator filtrów, który próbuje wykonać operację na GPU (OpenCL). Jeśli GPU nie jest dostępne lub wystąpi błąd, wykonuje operację na CPU.
 
-*Metody:*  
+**Metody:**  
 - `apply(img, **params)` – stosuje filtr na obrazie, preferując akcelerację GPU.  
 - `get_params_schema()` – przekazuje schemat parametrów dekorowanego filtru.  
 - `get_name()` – przekazuje nazwę dekorowanego filtru.
