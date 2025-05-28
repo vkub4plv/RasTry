@@ -168,8 +168,24 @@ graph LR
 
 ### 1. Projekt zawierający wybrane funkcjonalności
 **Wersja robocza aplikacji zawierająca:**
-
-TODO
++ Równoległe przetwarzanie obrazów rastrowych przy użyciu T-API, biblioteki OpenCV, wykorzystujące OpenCL do wspieranych filtrów
++ Wykorzystanie GPU dla wspieranych filtrów i gdy pozwala na to sprzęt użytkownika, w przeciwnym wypadku powrót do  wykorzystania CPU
++ Parę podstawowych wzorców projektowych takich jak dekorator, fabryka i polecenie
++ Możliwość wgrywania obrazów, w różnych formatach pliku, za pomocą opcji z menu, bądź przeciągnięcia i upuszczenia pliku na aplikacji
++ Możliwośc zapisu przetworzonych obrazów do różnych formatów plików
++ 11 dostępnych filtrów wraz z odpowiednimi parametrami, a wśród nich m.in.:
+  + Rozmycia
+  + Operacje morfologiczne
+  + Zmiana jasności / kontrasu
+  + Zmiana rozmiaru
+  + Detekcja krawędzi
++ Kolejka filtrów pozwalająca na dodanie kilku filtrów w ramach jednej operacji
+  + Możliwość zmiany kolejności operacji wśród koleji
+  + Możliwość usuwania operacji z kolejki
++ Możliwość zapisu i wczytania aktualnej kolejki filtrów wraz z ich parametrami, dzięki czemu możliwe jest szybkie zastosowanie przygotowanych filtrów na innych obrazach
++ Historia operacji wyświetlająca wszystkie zastosowane dla danego obrazu kolejki filtrów
++ Możliwość cofania i przywracania zastosowanych do danego obrazu kolejek filtrów
++ Podgląd na żywo zmian jakie wywołają dodawane do kolejki filtry, a także ich parametry, z możliwością natychmiastowej analizy ich wpływu na obraz
 
 ### 2. Opis klas i metod
 
