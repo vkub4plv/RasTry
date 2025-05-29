@@ -30,8 +30,14 @@ class ResizeFilter(Filter):
                 "label": "Scale Y"
             },
             {
-                "name": "interpolation", "type": "int", "default": 1, "min": 0, "max": 4,
-                "label": "Interpolation (0=Nearest,1=Linear,2=Cubic,3=Area,4=Lanczos4)"
+                "name": "interpolation", "type": "enum", "default": 1,
+                "label": "Interpolation",
+                "choices": [
+                    (0, "Nearest"),
+                    (1, "Linear"),
+                    (2, "Cubic"),
+                    (3, "Area"),
+                    (4, "Lanczos4")]
             },
         ]
 

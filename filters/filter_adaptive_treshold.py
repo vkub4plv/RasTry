@@ -20,8 +20,14 @@ class AdaptiveThresholdFilter(Filter):
     def get_params_schema(self):
         return [
             {"name": "maxval",          "type": "int",   "default": 255, "min": 1,   "max": 255, "label": "Max Value"},
-            {"name": "adaptive_method","type": "int",   "default": 0,   "min": 0,   "max": 1,   "label": "Method (0=Mean,1=Gaussian)"},
-            {"name": "threshold_type", "type": "int",   "default": 0,   "min": 0,   "max": 1,   "label": "Type (0=Binary,1=Inv)"},
+            {"name": "adaptive_method","type": "enum",  "default": 0,
+             "label": "Method",
+             "choices": [(0, "Mean"), (1, "Gaussian")]
+            },
+            {"name": "threshold_type", "type": "enum",  "default": 0,
+             "label": "Type",
+             "choices": [(0, "Binary"), (1, "Binary Inv")]
+            },
             {"name": "block_size",      "type": "int",   "default": 11,  "min": 3,   "max": 99, "step": 2, "label": "Block Size (odd)"},
             {"name": "C",               "type": "float", "default": 2,   "min": -50, "max": 50,  "label": "C"}
         ]

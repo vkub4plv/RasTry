@@ -23,8 +23,14 @@ class ThresholdFilter(Filter):
                 "label": "Max Value"
             },
             {
-                "name": "type", "type": "int", "default": 0, "min": 0, "max": 4,
-                "label": "Type (0=BINARY,1=BINARY_INV,2=TRUNC,3=TOZERO,4=TOZERO_INV)"
+                "name": "type",   "type": "enum", "default": 0,
+                "label": "Type",
+                "choices": [
+                    (0, "BINARY"),
+                    (1, "BINARY_INV"),
+                    (2, "TRUNC"),
+                    (3, "TOZERO"),
+                    (4, "TOZERO_INV")]
             },
         ]
 

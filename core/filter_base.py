@@ -28,5 +28,7 @@ class FilterFactory:
         if name not in cls._registry:
             raise ValueError(f"Filter '{name}' not registered.")
         inst = cls._registry[name]()
+        if getattr(inst, "use_custom_opencl", False):
+            return inst
         from core.opencl_decorator import OpenCLDecorator
         return OpenCLDecorator(inst)

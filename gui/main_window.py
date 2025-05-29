@@ -2,13 +2,17 @@ from PyQt5.QtWidgets import (
     QMainWindow, QAction, QFileDialog, QLabel, QVBoxLayout, QWidget,
     QPushButton, QHBoxLayout, QComboBox, QMessageBox,
     QFormLayout, QSpinBox, QDoubleSpinBox, QLineEdit, QCheckBox,
-    QGroupBox, QListWidget, QListWidgetItem, QAbstractItemView, QFrame, QListView, QStyle, QSizePolicy
+    QGroupBox, QListWidget, QListWidgetItem, QAbstractItemView,
+    QFrame, QListView, QStyle, QSizePolicy, QStackedLayout,
+    QButtonGroup, QRadioButton, QGridLayout
 )
 from PyQt5.QtGui import QPixmap, QImage, QIcon
 from PyQt5.QtCore import Qt, QTimer, QSize, QEvent
 
 import numpy as np
 import cv2
+
+from gui.widgets import ScaledLabel
 
 from core.image_document import ImageDocument
 from core.filter_base import FilterFactory
@@ -18,6 +22,7 @@ from myio.settings_manager import SettingsManager
 from core.filter_preset import FilterPreset, FilterStack
 
 import os
+from functools import partial
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -31,7 +36,7 @@ class MainWindow(QMainWindow):
         self.history = HistoryManager()
         self._committed_image = None  # Left image
 
-        self.filter_queue = []  # List of (FilterPreset, repeat_number)
+        self.filter_queue = []  # List of (FilterPreset, repeat_number, visible)
         self._filter_instance_counts = {}
         self._filter_name_next_number = {}
 
@@ -67,6 +72,7 @@ class MainWindow(QMainWindow):
         # Dynamic parameter panel
         self.param_panel = QWidget()
         self.param_layout = QFormLayout()
+        self.param_layout.setRowWrapPolicy(QFormLayout.WrapLongRows)
         self.param_panel.setLayout(self.param_layout)
         left_panel.addWidget(self.param_panel)
         self.param_widgets = {}
@@ -87,7 +93,7 @@ class MainWindow(QMainWindow):
         self.queue_list.setSelectionMode(QAbstractItemView.NoSelection)
         self.queue_list.setDragDropMode(QAbstractItemView.InternalMove)
         self.queue_list.setDefaultDropAction(Qt.MoveAction)
-        self.queue_list.setMinimumWidth(500)
+        self.queue_list.setMinimumWidth(400)
         left_panel.addWidget(self.queue_list)
 
         # Apply and save buttons
@@ -117,7 +123,6 @@ class MainWindow(QMainWindow):
         )
         groupbox_committed_layout = QVBoxLayout(self.groupbox_committed)
         # Placeholder shown when no image is loaded
-        groupbox_committed_layout.insertStretch(0, 1)
         self.placeholder_committed = QWidget()
         self.placeholder_committed.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         ph_layout = QVBoxLayout(self.placeholder_committed)
@@ -132,15 +137,16 @@ class MainWindow(QMainWindow):
         ph_layout.addWidget(self.label_committed_icon)
         self.placeholder_committed.setMinimumWidth(300)
 
-        groupbox_committed_layout.addWidget(self.placeholder_committed)
-        self.label_committed = QLabel(alignment=Qt.AlignCenter)
+        self.label_committed = ScaledLabel(alignment=Qt.AlignCenter)
         self.label_committed.setMinimumWidth(300)
         self.label_committed.setSizePolicy(
             QSizePolicy.Expanding,
             QSizePolicy.Expanding
         )
-        groupbox_committed_layout.addWidget(self.label_committed)
-        groupbox_committed_layout.addStretch(1)
+        self._committed_stack = QStackedLayout()
+        self._committed_stack.addWidget(self.placeholder_committed)
+        self._committed_stack.addWidget(self.label_committed)
+        groupbox_committed_layout.addLayout(self._committed_stack)
         self.image_row.addWidget(self.groupbox_committed, 1)
 
         self.groupbox_preview = QGroupBox("Preview (All Filters Applied)")
@@ -148,7 +154,7 @@ class MainWindow(QMainWindow):
             QSizePolicy.Expanding, QSizePolicy.Expanding
         )
         groupbox_preview_layout = QVBoxLayout(self.groupbox_preview)
-        self.label_preview = QLabel("No preview.", alignment=Qt.AlignCenter)
+        self.label_preview = ScaledLabel("No preview.", alignment=Qt.AlignCenter)
         self.label_preview.setSizePolicy(
             QSizePolicy.Expanding, QSizePolicy.Expanding
         )
@@ -237,26 +243,48 @@ class MainWindow(QMainWindow):
             label = param.get('label', name.capitalize())
             ptype = param['type']
             default = param.get('default', 0)
-            if ptype == 'int':
+            if ptype == 'enum':
+                container = QWidget()
+                grid = QGridLayout(container)
+                grid.setContentsMargins(0, 0, 0, 0)
+                grid.setHorizontalSpacing(8)
+                grid.setVerticalSpacing(4)
+
+                btn_group = QButtonGroup(container)
+                choices = param["choices"]
+                cols = 4 # ← number of buttons per row
+                for idx, (value, text) in enumerate(choices):
+                    rb = QRadioButton(text)
+                    btn_group.addButton(rb, value)
+                    row, col = divmod(idx, cols)
+                    grid.addWidget(rb, row, col)
+                    if value == default:
+                        rb.setChecked(True)
+
+                btn_group.idClicked.connect(lambda _value: self.debounced_update_preview(True))
+                self.param_widgets[name] = btn_group
+                self.param_layout.addRow(label + ":", container)
+                continue
+            elif ptype == 'int':
                 w = QSpinBox()
                 w.setRange(param.get('min', -9999), param.get('max', 9999))
                 w.setValue(default)
                 w.setSingleStep(param.get('step', 1))
-                w.valueChanged.connect(self.debounced_update_preview)
+                w.valueChanged.connect(partial(self.debounced_update_preview, True))
             elif ptype == 'float':
                 w = QDoubleSpinBox()
                 w.setRange(param.get('min', -9999.0), param.get('max', 9999.0))
                 w.setValue(default)
                 w.setSingleStep(param.get('step', 0.1))
-                w.valueChanged.connect(self.debounced_update_preview)
+                w.valueChanged.connect(partial(self.debounced_update_preview, True))
             elif ptype == 'str':
                 w = QLineEdit()
                 w.setText(str(default))
-                w.textChanged.connect(self.debounced_update_preview)
+                w.valueChanged.connect(partial(self.debounced_update_preview, True))
             elif ptype == 'bool':
                 w = QCheckBox()
                 w.setChecked(bool(default))
-                w.stateChanged.connect(self.debounced_update_preview)
+                w.valueChanged.connect(partial(self.debounced_update_preview, True))
             else:
                 continue
             self.param_widgets[name] = w
@@ -274,6 +302,8 @@ class MainWindow(QMainWindow):
                 params[name] = widget.text()
             elif isinstance(widget, QCheckBox):
                 params[name] = widget.isChecked()
+            elif isinstance(widget, QButtonGroup):
+                params[name] = widget.checkedId()
         return params
 
     def add_filter_to_queue(self):
@@ -284,7 +314,7 @@ class MainWindow(QMainWindow):
         repeat_number = self._filter_name_next_number.get(filter_name, 1)
         self._filter_name_next_number[filter_name] = repeat_number + 1
         preset = FilterPreset(filter_name, params)
-        self.filter_queue.append((preset, repeat_number))
+        self.filter_queue.append((preset, repeat_number, True))
         self.update_queue_display()
         self.filter_combo.setCurrentIndex(0)
         self.param_panel.setVisible(False)
@@ -294,19 +324,19 @@ class MainWindow(QMainWindow):
 
     def update_queue_display(self):
         self.queue_list.clear()
-        for i, (preset, repeat_number) in enumerate(self.filter_queue):
+        for i, (preset, repeat_number, visible) in enumerate(self.filter_queue):
             fname = preset.filter_name
             show_num = repeat_number > 1
             item = QListWidgetItem()
             item.setFlags(Qt.ItemIsEnabled)
             item.setData(Qt.UserRole, (fname, repeat_number))
             self.queue_list.addItem(item)
-            self._add_queue_item_buttons(i, i + 1, fname, show_num, repeat_number)
+            self._add_queue_item_buttons(i, i + 1, fname, show_num, repeat_number, visible)
         self.apply_filters_btn.setEnabled(len(self.filter_queue) > 0)
         self.save_image_btn.setEnabled(self.image_doc.get_image() is not None)
         self.debounced_update_preview(candidate=False)
 
-    def _add_queue_item_buttons(self, idx, order, fname, show_num, repeat_number):
+    def _add_queue_item_buttons(self, idx, order, fname, show_num, repeat_number, visible):
         row_widget = QWidget()
         row_layout = QHBoxLayout(row_widget)
         row_layout.setContentsMargins(2, 2, 2, 2)
@@ -316,7 +346,15 @@ class MainWindow(QMainWindow):
         label_txt = f"{order}. {fname}"
         if show_num:
             label_txt += f" ({repeat_number})"
+        eye_btn = QPushButton()
+        eye_btn.setFlat(True)
+        eye_btn.setFixedSize(24, 24)
+        eye_btn.setIcon(QIcon(os.path.join('icons', visible and 'visible.png' or 'hidden.png')))
+        eye_btn.clicked.connect(lambda _, i=idx: self.toggle_filter_visibility(i))
+        row_layout.addWidget(eye_btn)
+
         label = QLabel(label_txt)
+        label.setEnabled(visible)
         row_layout.addWidget(label)
 
         row_layout.addStretch()
@@ -342,6 +380,13 @@ class MainWindow(QMainWindow):
         item.setSizeHint(row_widget.sizeHint())
         self.queue_list.setItemWidget(item, row_widget)
 
+    def toggle_filter_visibility(self, index: int):
+        """Flip visible flag for the filter at `index`."""
+        p, n, vis = self.filter_queue[index]
+        self.filter_queue[index] = (p, n, not vis)
+        self.update_queue_display()
+        self.debounced_update_preview(candidate=False)
+
     def on_queue_item_clicked(self, item):
         # Could be used in the future
         pass
@@ -360,12 +405,23 @@ class MainWindow(QMainWindow):
         if not self.filter_queue or self.image_doc.get_image() is None:
             return
 
-        presets = [preset for (preset, _) in self.filter_queue]
+        presets = [preset for (preset, _, _) in self.filter_queue]
         stack = FilterStack(presets)
         op_desc = " + ".join(
             f"{p.filter_name}" + (f" ({n})" if n > 1 else "")
-            for (p, n) in self.filter_queue
+            for (p, n, _) in self.filter_queue
         )
+
+        hidden_count = sum(1 for _, _, vis in self.filter_queue if not vis)
+        if hidden_count:
+            reply = QMessageBox.question(
+                self, "Hidden Filters",
+                f"{hidden_count} filter(s) are hidden — they will still apply.\n\nProceed?",
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.No
+            )
+            if reply != QMessageBox.Yes:
+                return
 
         cmd = CompositeFilterStackCommand(self.image_doc, presets)
         self.history.do(cmd)
@@ -512,24 +568,15 @@ class MainWindow(QMainWindow):
 
     def _display_committed(self, img: np.ndarray):
         if img is None:
-            self.placeholder_committed.show()
-            self.label_committed.hide()
-            self.placeholder_committed.setMinimumWidth(300)
-            self.placeholder_committed.setMinimumHeight(0)
-            self.label_committed.setMinimumHeight(0)
-        else:
-            self.placeholder_committed.hide()
-            self.label_committed.show()
-            self.label_committed.setMinimumWidth(300)
-            self.label_committed.setMinimumHeight(300)
-            self.placeholder_committed.setMinimumHeight(0)
+            self._committed_stack.setCurrentIndex(0)
+            return
+
+        self._committed_stack.setCurrentIndex(1)
         rgb_img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
         h, w, ch = rgb_img.shape
         bytes_per_line = ch * w
         qt_img = QImage(rgb_img.data, w, h, bytes_per_line, QImage.Format_RGB888)
-        pixmap = QPixmap.fromImage(qt_img).scaled(
-            self.label_committed.width(), self.label_committed.height(),
-            Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        pixmap = QPixmap.fromImage(qt_img)
         self.label_committed.setPixmap(pixmap)
         self.label_committed.setText("")
 
@@ -542,9 +589,7 @@ class MainWindow(QMainWindow):
         h, w, ch = rgb_img.shape
         bytes_per_line = ch * w
         qt_img = QImage(rgb_img.data, w, h, bytes_per_line, QImage.Format_RGB888)
-        pixmap = QPixmap.fromImage(qt_img).scaled(
-            self.label_preview.width(), self.label_preview.height(),
-            Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        pixmap = QPixmap.fromImage(qt_img)
         self.label_preview.setPixmap(pixmap)
         self.label_preview.setText("")
 
@@ -557,7 +602,9 @@ class MainWindow(QMainWindow):
             self._display_preview(None)
             return
         img = self._committed_image.copy()
-        for preset, _ in self.filter_queue:
+        for preset, _, visible in self.filter_queue:
+            if not visible:
+                continue
             filter_instance = FilterFactory.create_filter(preset.filter_name)
             img = filter_instance.apply(img, **preset.params)
         if getattr(self, '_preview_candidate', False):

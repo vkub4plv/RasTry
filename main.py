@@ -13,6 +13,7 @@ import filters.filter_canny_edge
 import filters.filter_dilate
 import filters.filter_erode
 import filters.filter_gaussian_blur
+import filters.filter_invert_opencl
 import filters.filter_median_blur
 import filters.filter_morphology
 import filters.filter_resize

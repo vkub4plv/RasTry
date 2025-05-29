@@ -21,7 +21,9 @@ class ErodeFilter(Filter):
     def get_params_schema(self):
         return [
             {"name": "kernel_size",  "type": "int", "default": 3, "min": 1, "max": 99, "step": 2, "label": "Kernel Size"},
-            {"name": "shape",        "type": "int", "default": 0, "min": 0, "max": 2,             "label": "Shape (0=Rect,1=Cross,2=Ellipse)"},
+            {"name": "shape",        "type": "enum", "default": 0,
+            "label": "Shape",
+            "choices": [(0, "Rect"), (1, "Cross"), (2, "Ellipse")]},
             {"name": "iterations",   "type": "int", "default": 1, "min": 1, "max": 10,            "label": "Iterations"}
         ]
 
