@@ -173,15 +173,17 @@ graph LR
 + Parę podstawowych wzorców projektowych takich jak dekorator, fabryka i polecenie
 + Możliwość wgrywania obrazów, w różnych formatach pliku, za pomocą opcji z menu, bądź przeciągnięcia i upuszczenia pliku na aplikacji
 + Możliwość zapisu przetworzonych obrazów do różnych formatów plików
-+ 11 dostępnych filtrów wraz z odpowiednimi parametrami, a wśród nich m.in.:
++ 12 dostępnych filtrów wraz z odpowiednimi parametrami, a wśród nich m.in.:
   + Rozmycia
   + Operacje morfologiczne
   + Zmiana jasności / kontrastu
   + Zmiana rozmiaru
   + Detekcja krawędzi
+  + Odwrócenie kolorów
 + Kolejka filtrów pozwalająca na dodanie kilku filtrów w ramach jednej operacji
   + Możliwość zmiany kolejności operacji wśród kolei
   + Możliwość usuwania operacji z kolejki
+  + Możliwość ukrycia i ponownego pokazania wpływu określonej operacji na obraz bez konieczności jej usuwania
 + Możliwość zapisu i wczytania aktualnej kolejki filtrów wraz z ich parametrami, dzięki czemu możliwe jest szybkie zastosowanie przygotowanych filtrów na innych obrazach
 + Historia operacji wyświetlająca wszystkie zastosowane dla danego obrazu kolejki filtrów
 + Możliwość cofania i przywracania zastosowanych do danego obrazu kolejek filtrów
