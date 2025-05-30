@@ -164,13 +164,12 @@ graph LR
 - **Link do boardu:** [Jira Board](https://ireneuszk16.atlassian.net/jira/software/projects/ADGR/boards/34)
 
 
-## Etap II
+## Etap II oraz III
 
 ### 1. Projekt zawierający wybrane funkcjonalności
-**Wersja robocza aplikacji zawierająca:**
 + Równoległe przetwarzanie obrazów rastrowych przy użyciu T-API, biblioteki OpenCV, wykorzystujące OpenCL do wspieranych filtrów
 + Wykorzystanie GPU dla wspieranych filtrów i gdy pozwala na to sprzęt użytkownika, w przeciwnym wypadku powrót do  wykorzystania CPU
-+ Parę podstawowych wzorców projektowych takich jak dekorator, fabryka i polecenie
++ Parę podstawowych wzorców projektowych takich jak dekorator, fabryka i polecenie [TO UPDATE]
 + Możliwość wgrywania obrazów, w różnych formatach pliku, za pomocą opcji z menu, bądź przeciągnięcia i upuszczenia pliku na aplikacji
 + Możliwość zapisu przetworzonych obrazów do różnych formatów plików
 + 12 dostępnych filtrów wraz z odpowiednimi parametrami, a wśród nich m.in.:
@@ -188,6 +187,8 @@ graph LR
 + Historia operacji wyświetlająca wszystkie zastosowane dla danego obrazu kolejki filtrów
 + Możliwość cofania i przywracania zastosowanych do danego obrazu kolejek filtrów
 + Podgląd na żywo zmian, jakie wywołają dodawane do kolejki filtry, a także ich parametry, z możliwością natychmiastowej analizy ich wpływu na obraz
++ Pełny i zgodny styl aplikacji z wieloma własnymi elementami czy ikonami, a także fontami
++ Testy jednostkowe pokrywające X% kodu [TO UPDATE]
 
 ### 2. Opis klas i metod
 
