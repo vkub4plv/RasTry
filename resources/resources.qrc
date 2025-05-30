@@ -1,0 +1,17 @@
+<RCC>
+  <qresource prefix="/">
+    <file>icons/folder.png</file>
+    <file>icons/up-arrow.png</file>
+    <file>icons/down-arrow.png</file>
+    <file>icons/remove.png</file>
+    <file>icons/visible.png</file>
+    <file>icons/hidden.png</file>
+    <file>icons/arrow-down.png</file>
+    <file>icons/arrow-up.png</file>
+    <file>icons/arrow-down-black.png</file>
+    <file>icons/arrow-up-black.png</file>
+    <file>fonts/Inter.ttf</file>
+    <file>fonts/Inter-Italic.ttf</file>
+    <file>fonts/Knewave.ttf</file>
+  </qresource>
+</RCC>

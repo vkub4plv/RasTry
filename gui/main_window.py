@@ -14,6 +14,8 @@ import cv2
 
 from gui.widgets import ScaledLabel
 
+import resources.resources_rc
+
 from core.image_document import ImageDocument
 from core.filter_base import FilterFactory
 from core.history_manager import HistoryManager
@@ -29,11 +31,9 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle("RasTry")
 
-        base = os.path.abspath(os.path.dirname(__file__))
-        fonts_dir = os.path.join(base, os.pardir, "fonts")
-        QFontDatabase.addApplicationFont(os.path.join(fonts_dir, "Inter.ttf"))
-        QFontDatabase.addApplicationFont(os.path.join(fonts_dir, "Inter-Italic.ttf"))
-        QFontDatabase.addApplicationFont(os.path.join(fonts_dir, "Knewave.ttf"))
+        QFontDatabase.addApplicationFont(":/fonts/Inter.ttf")
+        QFontDatabase.addApplicationFont(":/fonts/Inter-Italic.ttf")
+        QFontDatabase.addApplicationFont(":/fonts/Knewave.ttf")
 
         self.setFont(QFont("Inter", 18))
 
@@ -172,9 +172,7 @@ class MainWindow(QMainWindow):
         self.label_committed_text.style().polish(self.label_committed_text)
         self.label_committed_icon = QLabel(alignment=Qt.AlignCenter)
 
-        base = os.path.abspath(os.path.dirname(__file__))
-        icons_dir = os.path.join(base, os.pardir, "icons")
-        folder_icon = QPixmap(os.path.join(icons_dir, "folder.png"))
+        folder_icon = QPixmap(":/icons/folder.png")
         folder_icon = folder_icon.scaled(48, 48, Qt.KeepAspectRatio, Qt.SmoothTransformation)
         self.label_committed_icon.setPixmap(folder_icon)
         ph_layout.addWidget(self.label_committed_text)
@@ -387,7 +385,7 @@ class MainWindow(QMainWindow):
         eye_btn = QPushButton()
         eye_btn.setFlat(True)
         eye_btn.setFixedSize(24, 24)
-        eye_btn.setIcon(QIcon(os.path.join('icons', visible and 'visible.png' or 'hidden.png')))
+        eye_btn.setIcon(QIcon(":/icons/visible.png" if visible else ":/icons/hidden.png"))
         eye_btn.clicked.connect(lambda _, i=idx: self.toggle_filter_visibility(i))
         row_layout.addWidget(eye_btn)
 
@@ -398,16 +396,13 @@ class MainWindow(QMainWindow):
 
         row_layout.addStretch()
 
-        base = os.path.abspath(os.path.dirname(__file__))
-        icons_dir = os.path.join(base, os.pardir, "icons")
-
         up_btn = QPushButton("")
         down_btn = QPushButton("")
         rm_btn = QPushButton("")
 
-        up_btn.setIcon(QIcon(os.path.join(icons_dir, "up-arrow.png")))
-        down_btn.setIcon(QIcon(os.path.join(icons_dir, "down-arrow.png")))
-        rm_btn.setIcon(QIcon(os.path.join(icons_dir, "remove.png")))
+        up_btn.setIcon(QIcon(":/icons/up-arrow.png"))
+        down_btn.setIcon(QIcon(":/icons/down-arrow.png"))
+        rm_btn.setIcon(QIcon(":/icons/remove.png"))
         rm_btn.setIconSize(QSize(20, 20))
         for btn in (up_btn, down_btn, rm_btn):
             btn.setFixedSize(26, 26)
@@ -576,7 +571,7 @@ class MainWindow(QMainWindow):
         options = QFileDialog.Options()
         file_name, _ = QFileDialog.getSaveFileName(self, "Save Filter Queue", "", "JSON (*.json)", options=options)
         if file_name:
-            stack = FilterStack([preset for (preset, _) in self.filter_queue])
+            stack = FilterStack([item[0] for item in self.filter_queue])
             SettingsManager().save_filter_stack(file_name, stack)
             QMessageBox.information(self, "Filter Queue Saved", "Filter queue saved successfully.")
 
@@ -595,7 +590,7 @@ class MainWindow(QMainWindow):
                 used_numbers = self._filter_instance_counts.get(fname, set())
                 used_numbers.add(repeat_number)
                 self._filter_instance_counts[fname] = used_numbers
-                self.filter_queue.append((preset, repeat_number))
+                self.filter_queue.append((preset, repeat_number, True))
             self.update_queue_display()
             self.debounced_update_preview(candidate=False)
             self.apply_filters_btn.setEnabled(True)
@@ -940,4 +935,103 @@ class MainWindow(QMainWindow):
         QRadioButton:disabled {
             color: #C4C2C2;
         }
+        /* ——————————————————————————————————————————————————————————
+           SCROLLBAR STYLE
+           —————————————————————————————————————————————————————————— */
+        QScrollBar:vertical, QScrollBar:horizontal {
+            background: transparent;
+            border: none;
+            margin: 0px;
+            width: 16px;   /* For vertical */
+            height: 16px;  /* For horizontal */
+        }
+        
+        QScrollBar::handle:vertical, QScrollBar::handle:horizontal {
+            background: #9747FF;
+            min-height: 40px;   /* min-width for horizontal */
+            border-radius: 8px;
+        }
+        
+        QScrollBar::handle:vertical:hover, QScrollBar::handle:horizontal:hover {
+            background: #B175FF;
+        }
+        
+        QScrollBar::handle:vertical:pressed, QScrollBar::handle:horizontal:pressed {
+            background: #5808C0;
+        }
+        
+        QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical,
+        QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
+            background: none;
+            border: none;
+            width: 0px;
+            height: 0px;
+        }
+        
+        QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical,
+        QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {
+            background: none;
+        }
+        /* ——————————————————————————————————————————————————————————
+           COMBOBOX TRIANGLE 
+           —————————————————————————————————————————————————————————— */
+        QComboBox::down-arrow {
+          image: url(:/icons/arrow-down.png);
+          width: 12px;
+          height: 12px;
+        }
+        QComboBox::down-arrow:disabled {
+          image: url(:/icons/arrow-down-black.png);
+          width: 12px;
+          height: 12px;
+        }
+        /* ——————————————————————————————————————————————————————————
+           SPINBOX UP/DOWN ARROWS  
+           —————————————————————————————————————————————————————————— */
+        /* 1) Base look for both QSpinBox & QDoubleSpinBox */
+        QSpinBox, QDoubleSpinBox {
+            background: #fff;
+            border: 1px solid #9747FF;
+            border-radius: 6px;
+            padding: 2px 4px;    /* room for the text */
+            min-width: 80px;
+            min-height: 28px;
+            font-size: 18px;
+        }
+        
+        /* 2) Hide only the inner frame */
+        QSpinBox::frame,
+        QDoubleSpinBox::frame {
+            border: none;
+            background: transparent;
+        }
+        
+        /* 3) Explicitly redeclare *both* up & down buttons */
+        QSpinBox::up-button,
+        QDoubleSpinBox::up-button {
+            subcontrol-origin: border;
+            subcontrol-position: top right;
+            width: 20px;
+        }
+        QSpinBox::down-button,
+        QDoubleSpinBox::down-button {
+            subcontrol-origin: border;
+            subcontrol-position: bottom right;
+            width: 20px;
+        }
+        
+        /* 4) Swap in *your* arrow PNGs */
+        QSpinBox::up-arrow,
+        QDoubleSpinBox::up-arrow {
+            image: url(:/icons/arrow-up.png);
+            width: 12px; height: 12px;
+        }
+        QSpinBox::down-arrow,
+        QDoubleSpinBox::down-arrow {
+            image: url(:/icons/arrow-down.png);
+            width: 12px; height: 12px;
+        }
+
+        
+
         """)
