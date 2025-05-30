@@ -1,10 +1,33 @@
+# filters/filter_canny_edge.py
+
+"""
+CannyEdgeFilter: Edge detection with Canny.
+
+Patterns Used:
+- Strategy: Encapsulates Canny edge operation.
+- Factory Method: Registered with FilterFactory.
+"""
+
 import cv2
 from core.filter_base import Filter, FilterFactory
 
 class CannyEdgeFilter(Filter):
-    """Canny edge detection (cv2.Canny) with Color space conversion (cv2.cvtColor)."""
+    """
+    Canny edge detection filter.
+    """
+
     def apply(self, image, threshold1=100, threshold2=200):
-        import numpy as np
+        """
+        Apply Canny edge detection.
+
+        Args:
+            image (np.ndarray): Input image.
+            threshold1 (int): Lower threshold.
+            threshold2 (int): Upper threshold.
+
+        Returns:
+            np.ndarray: Edge image in BGR format.
+        """
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
         edges = cv2.Canny(gray, threshold1, threshold2)
         return cv2.cvtColor(edges, cv2.COLOR_GRAY2BGR)

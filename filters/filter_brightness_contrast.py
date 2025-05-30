@@ -1,9 +1,33 @@
+# filters/filter_brightness_contrast.py
+
+"""
+BrightnessContrastFilter: Adjusts brightness and contrast.
+
+Patterns Used:
+- Strategy: Concrete filter.
+- Factory Method: Registered with FilterFactory.
+"""
+
 import cv2
 from core.filter_base import Filter, FilterFactory
 
 class BrightnessContrastFilter(Filter):
-    """Brightness and Contrast adjustment (cv2.convertScaleAbs)."""
+    """
+    Adjusts brightness and contrast of an image.
+    """
+
     def apply(self, image, brightness=0, contrast=0):
+        """
+        Apply brightness and contrast adjustment.
+
+        Args:
+            image (np.ndarray): Input image.
+            brightness (int): Shift (-127 to 127).
+            contrast (int): Scale (-127 to 127).
+
+        Returns:
+            np.ndarray: Adjusted image.
+        """
         beta = brightness
         alpha = (contrast + 127) / 127 if contrast >= 0 else 1.0 + (contrast / 127)
         return cv2.convertScaleAbs(image, alpha=alpha, beta=beta)

@@ -1,7 +1,18 @@
+# filters/filter_invert_opencl.py
+
+"""
+InvertOpenCLFilter: Image inversion using PyOpenCL.
+
+Patterns Used:
+- Strategy: Implements a specific filter using OpenCL.
+- Factory Method: Registered with FilterFactory.
+"""
+
 import numpy as np
 import pyopencl as cl
 from core.filter_base import Filter, FilterFactory
 
+# PyOpenCL kernel and setup are module-level singletons
 _ctx = cl.create_some_context()
 _queue = cl.CommandQueue(_ctx)
 
@@ -22,17 +33,26 @@ __kernel void invert(
 _prg = cl.Program(_ctx, _kernel_src).build()
 
 class InvertOpenCLFilter(Filter):
+    """
+    Invert image colors using OpenCL for parallel computation.
+    """
     use_custom_opencl = True
 
     def apply(self, image, **params):
+        """
+        Invert the image using GPU acceleration.
+
+        Args:
+            image (np.ndarray): Input image.
+
+        Returns:
+            np.ndarray: Inverted image.
+        """
         h, w, ch = image.shape
         flat = image.ravel().astype(np.uint8)
-
         mf = cl.mem_flags
         buf = cl.Buffer(_ctx, mf.READ_WRITE | mf.COPY_HOST_PTR, hostbuf=flat)
-        _prg.invert(_queue, (w, h, ch), None,
-                    buf,
-                    np.int32(w), np.int32(h), np.int32(ch))
+        _prg.invert(_queue, (w, h, ch), None, buf, np.int32(w), np.int32(h), np.int32(ch))
         res = np.empty_like(flat)
         cl.enqueue_copy(_queue, res, buf)
         return res.reshape((h, w, ch))
