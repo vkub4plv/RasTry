@@ -200,7 +200,7 @@ graph LR
 + Możliwość cofania i przywracania zastosowanych do danego obrazu kolejek filtrów
 + Podgląd na żywo zmian, jakie wywołają dodawane do kolejki filtry, a także ich parametry, z możliwością natychmiastowej analizy ich wpływu na obraz
 + Pełny i zgodny styl aplikacji z wieloma własnymi elementami czy ikonami, a także fontami
-+ Testy jednostkowe pokrywające X% kodu [TO UPDATE]
++ Testy jednostkowe (oraz GUI) pokrywające 77% kodu
 
 ### 2. Opis klas i metod
 
