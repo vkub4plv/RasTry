@@ -6,7 +6,7 @@ from PyQt5.QtWidgets import (
     QFrame, QListView, QStyle, QSizePolicy, QStackedLayout,
     QButtonGroup, QRadioButton, QGridLayout
 )
-from PyQt5.QtGui import QPixmap, QImage, QIcon
+from PyQt5.QtGui import QPixmap, QImage, QIcon, QFontDatabase, QFont
 from PyQt5.QtCore import Qt, QTimer, QSize, QEvent
 
 import numpy as np
@@ -29,6 +29,14 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle("RasTry")
 
+        base = os.path.abspath(os.path.dirname(__file__))
+        fonts_dir = os.path.join(base, os.pardir, "fonts")
+        QFontDatabase.addApplicationFont(os.path.join(fonts_dir, "Inter.ttf"))
+        QFontDatabase.addApplicationFont(os.path.join(fonts_dir, "Inter-Italic.ttf"))
+        QFontDatabase.addApplicationFont(os.path.join(fonts_dir, "Knewave.ttf"))
+
+        self.setFont(QFont("Inter", 18))
+
         # Allow drag‐and‐drop of image files onto the window
         self.setAcceptDrops(True)
 
@@ -48,7 +56,8 @@ class MainWindow(QMainWindow):
         self.preview_timer.timeout.connect(self._do_update_preview)
 
         self._setup_ui()
-        self.resize(1200, 700)
+        self._apply_global_styles()
+        self.resize(1200, 870)
         self._update_filter_list()
         self.update_undo_redo_buttons()
         self._update_filter_add_enabled()
@@ -59,7 +68,12 @@ class MainWindow(QMainWindow):
         self.central_widget = QWidget()
         self.setCentralWidget(self.central_widget)
 
-        main_layout = QHBoxLayout(self.central_widget)
+        outer = QVBoxLayout(self.central_widget)
+        logo = QLabel("RasTry", alignment=Qt.AlignCenter)
+        logo.setObjectName("logo")
+        outer.addWidget(logo, 0)
+        main_layout = QHBoxLayout()
+        outer.addLayout(main_layout, 1)
 
         # -- Left panel: filter select, params, queue, buttons
         left_panel = QVBoxLayout()
@@ -71,6 +85,7 @@ class MainWindow(QMainWindow):
 
         # Dynamic parameter panel
         self.param_panel = QWidget()
+        self.param_panel.setObjectName("paramPanel")
         self.param_layout = QFormLayout()
         self.param_layout.setRowWrapPolicy(QFormLayout.WrapLongRows)
         self.param_panel.setLayout(self.param_layout)
@@ -83,30 +98,52 @@ class MainWindow(QMainWindow):
         self.add_to_queue_btn.setEnabled(False)
         left_panel.addWidget(self.add_to_queue_btn)
 
-        # Filter queue label
-        queue_label = QLabel("Filter queue:")
-        queue_label.setStyleSheet("font-weight: bold; margin-top: 10px;")
-        left_panel.addWidget(queue_label)
+        self.groupbox_queue = QGroupBox("Filter queue")
+        self.groupbox_queue.setObjectName("filterQueueBox")
+        self.groupbox_queue.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
-        # Filter queue widget (QListWidget)
+        groupbox_queue_layout = QVBoxLayout(self.groupbox_queue)
+        groupbox_queue_layout.setContentsMargins(8, 8, 8, 8)
+        groupbox_queue_layout.setSpacing(4)
+
         self.queue_list = QListWidget()
-        self.queue_list.setSelectionMode(QAbstractItemView.NoSelection)
+        self.queue_list.setSelectionMode(QAbstractItemView.SingleSelection)
         self.queue_list.setDragDropMode(QAbstractItemView.InternalMove)
+        self.queue_list.setMinimumSize(450, 208)
         self.queue_list.setDefaultDropAction(Qt.MoveAction)
-        self.queue_list.setMinimumWidth(400)
-        left_panel.addWidget(self.queue_list)
+        self.queue_list.setUniformItemSizes(True)
+
+        groupbox_queue_layout.addWidget(self.queue_list)
+        left_panel.addWidget(self.groupbox_queue)
 
         # Apply and save buttons
         self.apply_filters_btn = QPushButton("Apply filters")
+        self.apply_filters_btn.setObjectName("btnApply")
         self.apply_filters_btn.setEnabled(False)
         left_panel.addWidget(self.apply_filters_btn)
         self.save_image_btn = QPushButton("Save image")
+        self.save_image_btn.setObjectName("btnSave")
         self.save_image_btn.setEnabled(False)
         left_panel.addWidget(self.save_image_btn)
 
+        # Preset save/load buttons
+        self.save_preset_btn = QPushButton("Save filters preset")
+        self.save_preset_btn.setObjectName("btnSavePreset")
+        self.load_preset_btn = QPushButton("Load filters preset")
+        self.load_preset_btn.setObjectName("btnLoadPreset")
+        preset_row = QHBoxLayout()
+        preset_row.addWidget(self.save_preset_btn)
+        preset_row.addWidget(self.load_preset_btn)
+        left_panel.addLayout(preset_row)
+
+        self.save_preset_btn.clicked.connect(self.save_filter_queue)
+        self.load_preset_btn.clicked.connect(self.load_filter_queue)
+
         # Undo/Redo buttons
         self.undo_button = QPushButton("Undo")
+        self.undo_button.setObjectName("btnUndo")
         self.redo_button = QPushButton("Redo")
+        self.redo_button.setObjectName("btnRedo")
         undo_redo_row = QHBoxLayout()
         undo_redo_row.addWidget(self.undo_button)
         undo_redo_row.addWidget(self.redo_button)
@@ -130,15 +167,22 @@ class MainWindow(QMainWindow):
         ph_layout.setSpacing(5)
         ph_layout.setAlignment(Qt.AlignCenter)
         self.label_committed_text = QLabel("Select a file or drag and drop", alignment=Qt.AlignCenter)
+        self.label_committed_text.setProperty("placeholder", True)
+        self.label_committed_text.style().unpolish(self.label_committed_text)
+        self.label_committed_text.style().polish(self.label_committed_text)
         self.label_committed_icon = QLabel(alignment=Qt.AlignCenter)
-        folder_icon = self.style().standardIcon(QStyle.SP_DirOpenIcon)
-        self.label_committed_icon.setPixmap(folder_icon.pixmap(QSize(64, 64)))
+
+        base = os.path.abspath(os.path.dirname(__file__))
+        icons_dir = os.path.join(base, os.pardir, "icons")
+        folder_icon = QPixmap(os.path.join(icons_dir, "folder.png"))
+        folder_icon = folder_icon.scaled(48, 48, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        self.label_committed_icon.setPixmap(folder_icon)
         ph_layout.addWidget(self.label_committed_text)
         ph_layout.addWidget(self.label_committed_icon)
-        self.placeholder_committed.setMinimumWidth(300)
+        self.placeholder_committed.setMinimumWidth(350)
 
         self.label_committed = ScaledLabel(alignment=Qt.AlignCenter)
-        self.label_committed.setMinimumWidth(300)
+        self.label_committed.setMinimumWidth(350)
         self.label_committed.setSizePolicy(
             QSizePolicy.Expanding,
             QSizePolicy.Expanding
@@ -149,7 +193,7 @@ class MainWindow(QMainWindow):
         groupbox_committed_layout.addLayout(self._committed_stack)
         self.image_row.addWidget(self.groupbox_committed, 1)
 
-        self.groupbox_preview = QGroupBox("Preview (All Filters Applied)")
+        self.groupbox_preview = QGroupBox("Preview")
         self.groupbox_preview.setSizePolicy(
             QSizePolicy.Expanding, QSizePolicy.Expanding
         )
@@ -159,7 +203,7 @@ class MainWindow(QMainWindow):
             QSizePolicy.Expanding, QSizePolicy.Expanding
         )
         groupbox_preview_layout.addWidget(self.label_preview)
-        self.label_preview.setMinimumSize(300, 300)
+        self.label_preview.setMinimumSize(350, 300)
         groupbox_preview_layout.setStretch(0, 1)
         self.image_row.addWidget(self.groupbox_preview, 1)
         center_panel.addLayout(self.image_row)
@@ -167,34 +211,26 @@ class MainWindow(QMainWindow):
 
         # -- Right panel: History
         right_panel = QVBoxLayout()
-        history_label = QLabel("History")
-        history_label.setStyleSheet("font-weight: bold;")
-        right_panel.addWidget(history_label)
+
+        self.groupbox_history = QGroupBox("History")
+        self.groupbox_history.setSizePolicy(
+            QSizePolicy.Preferred,
+            QSizePolicy.Expanding
+        )
+        groupbox_history_layout = QVBoxLayout(self.groupbox_history)
         self.history_list = QListWidget()
         self.history_list.setSelectionMode(QAbstractItemView.SingleSelection)
-        self.history_list.setMinimumWidth(300)
-        right_panel.addWidget(self.history_list)
+        self.history_list.setMinimumSize(300, 300)
+        groupbox_history_layout.addWidget(self.history_list)
+        groupbox_history_layout.addStretch()
+
+        right_panel.addWidget(self.groupbox_history)
         right_panel.addStretch()
 
         # -- Assemble main layout
         main_layout.addLayout(left_panel, 0)
         main_layout.addLayout(center_panel, 1)
         main_layout.addLayout(right_panel, 0)
-
-        # -- Menu bar for file actions
-        open_action = QAction("Open Image", self)
-        open_action.triggered.connect(self.open_image)
-        save_queue_action = QAction("Save Filter Queue...", self)
-        save_queue_action.triggered.connect(self.save_filter_queue)
-        load_queue_action = QAction("Load Filter Queue...", self)
-        load_queue_action.triggered.connect(self.load_filter_queue)
-
-        menubar = self.menuBar()
-        file_menu = menubar.addMenu("&File")
-        file_menu.addAction(open_action)
-        file_menu.addSeparator()
-        file_menu.addAction(save_queue_action)
-        file_menu.addAction(load_queue_action)
 
         # -- Connect signals
         self.filter_combo.currentTextChanged.connect(self.on_filter_changed)
@@ -252,7 +288,7 @@ class MainWindow(QMainWindow):
 
                 btn_group = QButtonGroup(container)
                 choices = param["choices"]
-                cols = 4 # ← number of buttons per row
+                cols = 3 # ← number of buttons per row
                 for idx, (value, text) in enumerate(choices):
                     rb = QRadioButton(text)
                     btn_group.addButton(rb, value)
@@ -328,7 +364,7 @@ class MainWindow(QMainWindow):
             fname = preset.filter_name
             show_num = repeat_number > 1
             item = QListWidgetItem()
-            item.setFlags(Qt.ItemIsEnabled)
+            item.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled)
             item.setData(Qt.UserRole, (fname, repeat_number))
             self.queue_list.addItem(item)
             self._add_queue_item_buttons(i, i + 1, fname, show_num, repeat_number, visible)
@@ -338,9 +374,11 @@ class MainWindow(QMainWindow):
 
     def _add_queue_item_buttons(self, idx, order, fname, show_num, repeat_number, visible):
         row_widget = QWidget()
+        row_widget.setAutoFillBackground(False)
+        row_widget.setAttribute(Qt.WA_TranslucentBackground, True)
         row_layout = QHBoxLayout(row_widget)
-        row_layout.setContentsMargins(2, 2, 2, 2)
-        row_layout.setSpacing(4)
+        row_layout.setContentsMargins(2, 6, 2, 12)
+        row_layout.setSpacing(6)
         row_layout.setAlignment(Qt.AlignVCenter)
 
         label_txt = f"{order}. {fname}"
@@ -355,18 +393,27 @@ class MainWindow(QMainWindow):
 
         label = QLabel(label_txt)
         label.setEnabled(visible)
+        label.setObjectName("queueLabel")
         row_layout.addWidget(label)
 
         row_layout.addStretch()
 
-        up_btn = QPushButton("↑")
-        down_btn = QPushButton("↓")
-        rm_btn = QPushButton("🗑️")
+        base = os.path.abspath(os.path.dirname(__file__))
+        icons_dir = os.path.join(base, os.pardir, "icons")
+
+        up_btn = QPushButton("")
+        down_btn = QPushButton("")
+        rm_btn = QPushButton("")
+
+        up_btn.setIcon(QIcon(os.path.join(icons_dir, "up-arrow.png")))
+        down_btn.setIcon(QIcon(os.path.join(icons_dir, "down-arrow.png")))
+        rm_btn.setIcon(QIcon(os.path.join(icons_dir, "remove.png")))
+        rm_btn.setIconSize(QSize(20, 20))
         for btn in (up_btn, down_btn, rm_btn):
             btn.setFixedSize(26, 26)
             btn.setFocusPolicy(Qt.NoFocus)
-        up_btn.clicked.connect(lambda _, i=idx: self.move_queue_item(i, i - 1))
-        down_btn.clicked.connect(lambda _, i=idx: self.move_queue_item(i, i + 1))
+        up_btn.clicked.connect(lambda _, i=idx: self.on_up_clicked(i))
+        down_btn.clicked.connect(lambda _, i=idx: self.on_down_clicked(i))
         rm_btn.clicked.connect(lambda _, i=idx: self.remove_queue_item(i))
         if idx == 0:
             up_btn.setEnabled(False)
@@ -376,9 +423,21 @@ class MainWindow(QMainWindow):
         row_layout.addWidget(down_btn)
         row_layout.addWidget(rm_btn)
 
+        row_widget.setMinimumHeight(42)
+
         item = self.queue_list.item(idx)
         item.setSizeHint(row_widget.sizeHint())
         self.queue_list.setItemWidget(item, row_widget)
+
+    def on_up_clicked(self, idx):
+        if idx > 0:
+            self.move_queue_item(idx, idx - 1)
+            self.queue_list.setCurrentRow(idx - 1)
+
+    def on_down_clicked(self, idx):
+        if idx < len(self.filter_queue) - 1:
+            self.move_queue_item(idx, idx + 1)
+            self.queue_list.setCurrentRow(idx + 1)
 
     def toggle_filter_visibility(self, index: int):
         """Flip visible flag for the filter at `index`."""
@@ -628,3 +687,257 @@ class MainWindow(QMainWindow):
             text = f"{idx + 1}. {op_desc}"
             item = QListWidgetItem(text)
             self.history_list.addItem(item)
+
+    def _apply_global_styles(self):
+        self.setStyleSheet("""
+        /* ——————————————————————————————————————————————————————————
+           GLOBAL PALETTE
+           —————————————————————————————————————————————————————————— */
+        QWidget {
+            background: #F7F7F7;
+            color: #000;
+            font-family: 'Inter';
+        }
+
+        /* ——————————————————————————————————————————————————————————
+           WINDOW TITLE (“RasTry”)  
+           —————————————————————————————————————————————————————————— */
+        QLabel#logo {
+            font-family: 'Knewave';
+            font-size: 54px;
+            color: #9747FF;
+        }
+
+        /* ——————————————————————————————————————————————————————————
+           GROUPBOXES
+           —————————————————————————————————————————————————————————— */
+        QGroupBox {
+            border: 2px solid #9747FF;
+            border-radius: 8px;
+            margin-top: 16px;
+            padding: 8px;
+        }
+        QGroupBox::title {
+            subcontrol-origin: margin;
+            subcontrol-position: top center;
+            padding: 0 8px;
+            font-size: 20px;
+        }
+        QGroupBox#filterQueueBox::title {
+            subcontrol-origin: margin;
+            subcontrol-position: top left;
+            padding: 0 8px;
+        }
+
+        /* ——————————————————————————————————————————————————————————
+           COMBOBOXES
+           —————————————————————————————————————————————————————————— */
+        QComboBox {
+            border: 1px solid #9747FF;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 20px;
+        }
+        QComboBox QAbstractItemView {
+            selection-background-color: #9747FF;
+        }
+
+        /* ——————————————————————————————————————————————————————————
+           SLIDERS & CHECKBOXES
+           —————————————————————————————————————————————————————————— */
+        QSlider::groove:horizontal {
+            height: 6px;
+            background: #DDD;
+            border-radius: 3px;
+        }
+        QSlider::handle:horizontal {
+            width: 14px;
+            background: #9747FF;
+            margin: -4px 0;
+            border-radius: 7px;
+        }
+        QCheckBox {
+            spacing: 8px;
+            font-size: 18px;
+        }
+        QCheckBox::indicator {
+            width: 20px; height: 20px;
+            border: 2px solid #9747FF;
+            border-radius: 4px;
+        }
+        QCheckBox::indicator:checked {
+            background: #9747FF;
+        }
+
+        /* ——————————————————————————————————————————————————————————
+           RADIOBUTTON GRID  
+           —————————————————————————————————————————————————————————— */
+        QRadioButton {
+            spacing: 6px;
+            font-size: 18px;
+        }
+        QRadioButton::indicator {
+            width: 18px; height: 18px;
+            border: 2px solid #9747FF;
+            border-radius: 5px;
+        }
+        QRadioButton::indicator:checked {
+            background: #9747FF;
+        }
+
+        /* ——————————————————————————————————————————————————————————
+           BUTTONS  
+           —————————————————————————————————————————————————————————— */
+        QPushButton {
+            border: none;
+            border-radius: 12px;
+            padding: 8px 16px;
+            font-size: 18px;
+            background: #9747FF;
+            color: white;
+        }
+        QPushButton:hover {
+            background: #B175FF;
+        }
+        QPushButton:pressed {
+            background: #5808C0;
+        }
+
+        /* specific overrides */
+        QPushButton#btnApply {
+            background: #085C0A;
+        }
+        QPushButton#btnApply:hover{
+            background: #0A830D;
+        }
+        QPushButton#btnApply:pressed {
+            background: #064909;
+        }
+        
+        QPushButton#btnSave {
+            background: #5808C0;
+        }
+        QPushButton#btnSave:hover {
+            background: #7A1ED1;
+        }
+        QPushButton#btnSave:pressed {
+            background: #46059A;
+        }
+
+        QPushButton#btnSavePreset,
+        QPushButton#btnLoadPreset {
+          background: #0066CC;
+          color: white;
+        }
+        QPushButton#btnSavePreset:hover,
+        QPushButton#btnLoadPreset:hover {
+            background: #3385FF;
+        }
+        QPushButton#btnSavePreset:pressed,
+        QPushButton#btnLoadPreset:pressed {
+            background: #004C99;
+        }
+        
+        QPushButton#btnUndo,
+        QPushButton#btnRedo {
+            background: #C0750A;
+        }
+        QPushButton#btnUndo:hover,
+        QPushButton#btnRedo:hover {
+            background: #D88F30;
+        }
+        QPushButton#btnUndo:pressed,
+        QPushButton#btnRedo:pressed {
+            background: #A15A08;
+        }
+
+        /* ——————————————————————————————————————————————————————————
+           PLACEHOLDER LABEL  
+           —————————————————————————————————————————————————————————— */
+        QLabel[placeholder="true"] {
+            font-size: 24px;
+            color: #C4C2C2;
+        }
+
+        /* ——————————————————————————————————————————————————————————
+           LIST ITEMS (filter queue & history): shrink fonts  
+           —————————————————————————————————————————————————————————— */
+        QListWidget {
+            font-size: 16px;
+            border: none;
+            background: transparent;
+        }
+        QListWidget::item {
+            padding: 4px 8px;
+        }
+        QListWidget::item:hover {
+            background: rgba(151, 71, 255, 0.1);
+        }
+        QListWidget::item:selected {
+            background: rgba(151, 71, 255, 0.5);
+            color: #FFF;
+        }
+        /* ——————————————————————————————————————————————————————————
+           PARAMETER PANEL: labels & editors
+           —————————————————————————————————————————————————————————— */
+        QWidget#paramPanel QLabel,
+        QWidget#paramPanel QSpinBox,
+        QWidget#paramPanel QDoubleSpinBox,
+        QWidget#paramPanel QLineEdit,
+        QWidget#paramPanel QCheckBox{
+            font-size: 18px;
+        }
+        
+        QLabel#queueLabel {
+            background: transparent;
+        }
+        
+        /* ——————————————————————————————————————————————————————————
+           DISABLED STATE
+           —————————————————————————————————————————————————————————— */
+        QPushButton:disabled {
+            background: #EEE;
+            color: #C4C2C2;
+        }
+
+        QPushButton#btnApply:disabled {
+            background: #EEE;
+            color: #C4C2C2;
+        }
+        
+        QPushButton#btnSave:disabled {
+            background: #EEE;
+            color: #C4C2C2;
+        }
+
+        QPushButton#btnSavePreset:disabled,
+        QPushButton#btnLoadPreset:disabled {
+            background: #EEE;
+            color: #C4C2C2;
+        }
+        
+        QPushButton#btnUndo:disabled,
+        QPushButton#btnRedo:disabled {
+            background: #EEE;
+            color: #C4C2C2;
+        }
+
+        QComboBox:disabled {
+            border-color: #EEE;
+            color: #C4C2C2;
+        }
+
+        QGroupBox:disabled {
+            border-color: #EEE;
+        }
+
+        /* any text-bearing widget that can be disabled */
+        QLabel:disabled,
+        QSpinBox:disabled,
+        QDoubleSpinBox:disabled,
+        QLineEdit:disabled,
+        QCheckBox:disabled,
+        QRadioButton:disabled {
+            color: #C4C2C2;
+        }
+        """)
