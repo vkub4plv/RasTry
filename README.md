@@ -169,7 +169,19 @@ graph LR
 ### 1. Projekt zawierający wybrane funkcjonalności
 + Równoległe przetwarzanie obrazów rastrowych przy użyciu T-API, biblioteki OpenCV, wykorzystujące OpenCL do wspieranych filtrów
 + Wykorzystanie GPU dla wspieranych filtrów i gdy pozwala na to sprzęt użytkownika, w przeciwnym wypadku powrót do  wykorzystania CPU
-+ Parę podstawowych wzorców projektowych takich jak dekorator, fabryka i polecenie [TO UPDATE]
++ Kluczowe wykorzystanie wzorców projektowych:
+  + Metoda wytwórcza (Fabryka)
+  + Strategia
+  + Adapter
+  + Kompozyt
+  + Polecenie
+  + Pamiątka
+  + Singleton
+  + Fasada
+  + Mediator
+  + Obserwator
+  + Pełnomocnik
+  + Dekorator
 + Możliwość wgrywania obrazów, w różnych formatach pliku, za pomocą opcji z menu, bądź przeciągnięcia i upuszczenia pliku na aplikacji
 + Możliwość zapisu przetworzonych obrazów do różnych formatów plików
 + 12 dostępnych filtrów wraz z odpowiednimi parametrami, a wśród nich m.in.:
