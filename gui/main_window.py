@@ -141,15 +141,25 @@ class MainWindow(QMainWindow):
         groupbox_queue_layout.addWidget(self.queue_list)
         left_panel.addWidget(self.groupbox_queue)
 
-        # Apply and save buttons
+        # Apply button
         self.apply_filters_btn = QPushButton("Apply filters")
         self.apply_filters_btn.setObjectName("btnApply")
         self.apply_filters_btn.setEnabled(False)
         left_panel.addWidget(self.apply_filters_btn)
+
+        # Load and Save image buttons
+        self.load_image_btn = QPushButton("Load image")
+        self.load_image_btn.setObjectName("btnLoad")
+        self.load_image_btn.setEnabled(True)
+
         self.save_image_btn = QPushButton("Save image")
         self.save_image_btn.setObjectName("btnSave")
         self.save_image_btn.setEnabled(False)
-        left_panel.addWidget(self.save_image_btn)
+
+        img_io_row = QHBoxLayout()
+        img_io_row.addWidget(self.save_image_btn)
+        img_io_row.addWidget(self.load_image_btn)
+        left_panel.addLayout(img_io_row)
 
         # Preset save/load
         self.save_preset_btn = QPushButton("Save filters preset")
@@ -242,6 +252,7 @@ class MainWindow(QMainWindow):
         self.add_to_queue_btn.clicked.connect(self.add_filter_to_queue)
         self.apply_filters_btn.clicked.connect(self.apply_queue)
         self.save_image_btn.clicked.connect(self.save_image)
+        self.load_image_btn.clicked.connect(self.open_image)
         self.undo_button.clicked.connect(self.undo)
         self.redo_button.clicked.connect(self.redo)
         self.queue_list.itemClicked.connect(self.on_queue_item_clicked)
@@ -375,13 +386,16 @@ class MainWindow(QMainWindow):
             background: #064909;
         }
 
-        QPushButton#btnSave {
+        QPushButton#btnSave,
+        QPushButton#btnLoad {
             background: #5808C0;
         }
-        QPushButton#btnSave:hover {
+        QPushButton#btnSave:hover,
+        QPushButton#btnLoad:hover {
             background: #7A1ED1;
         }
-        QPushButton#btnSave:pressed {
+        QPushButton#btnSave:pressed,
+        QPushButton#btnLoad:pressed {
             background: #46059A;
         }
 
@@ -466,7 +480,8 @@ class MainWindow(QMainWindow):
             color: #C4C2C2;
         }
 
-        QPushButton#btnSave:disabled {
+        QPushButton#btnSave:disabled,
+        QPushButton#btnLoad:disabled {
             background: #EEE;
             color: #C4C2C2;
         }
