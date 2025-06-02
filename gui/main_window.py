@@ -86,6 +86,7 @@ class MainWindow(QMainWindow):
         self.resize(1200, 870)
         self._update_filter_list()
         self.update_undo_redo_buttons()
+        self.update_preset_buttons()
         self._update_filter_add_enabled()
         self.groupbox_committed.installEventFilter(self)
 
@@ -757,6 +758,7 @@ class MainWindow(QMainWindow):
             self._add_queue_item_buttons(i, i + 1, fname, show_num, repeat_number, visible)
         self.apply_filters_btn.setEnabled(len(self.filter_queue) > 0)
         self.save_image_btn.setEnabled(self.image_doc.get_image() is not None)
+        self.update_preset_buttons()
         self.debounced_update_preview(candidate=False)
 
     def _add_queue_item_buttons(self, idx, order, fname, show_num, repeat_number, visible):
@@ -932,6 +934,7 @@ class MainWindow(QMainWindow):
         self._current_history_index = -1
         self.update_queue_display()
         self.update_undo_redo_buttons()
+        self.update_preset_buttons()
         self.update_history_display()
         self.filter_combo.setCurrentIndex(0)
 
@@ -968,6 +971,13 @@ class MainWindow(QMainWindow):
         self.add_to_queue_btn.setEnabled(image_loaded and valid_filter)
         self.param_panel.setVisible(image_loaded and valid_filter)
         self.filter_combo.setEnabled(image_loaded)
+
+    def update_preset_buttons(self):
+        """Enable/disable save/load preset buttons according to app state."""
+        # Save is only enabled if there is something to save
+        self.save_preset_btn.setEnabled(len(self.filter_queue) > 0)
+        # Load is only enabled if an image is loaded
+        self.load_preset_btn.setEnabled(self.image_doc.get_image() is not None)
 
     def save_image(self):
         """
