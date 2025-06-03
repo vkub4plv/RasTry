@@ -994,6 +994,7 @@ class MainWindow(QMainWindow):
         )
         if file_name:
             self.image_doc.save_image(file_name)
+            QMessageBox.information(self, "Image Saved", "Image saved successfully.")
 
     def save_filter_queue(self):
         """

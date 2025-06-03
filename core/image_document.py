@@ -59,13 +59,16 @@ class ImageDocument:
             raise ValueError("No image loaded.")
         out_path = file_path or self._file_path
         ext = os.path.splitext(out_path)[1].lower()
+        img_to_save = self._image
+        if img_to_save.ndim == 3 and img_to_save.shape[2] > 3 and ext not in ['.png']:
+            img_to_save = img_to_save[:, :, :3]
         # Pillow for GIF, otherwise OpenCV
         if ext in ('.gif',):
-            rgb = cv2.cvtColor(self._image, cv2.COLOR_BGR2RGB)
+            rgb = cv2.cvtColor(img_to_save, cv2.COLOR_BGR2RGB)
             pil = Image.fromarray(rgb)
             pil.save(out_path, format='GIF')
         else:
-            cv2.imwrite(out_path, self._image)
+            cv2.imwrite(out_path, img_to_save)
         self._file_path = out_path
 
     def get_image(self):

@@ -55,7 +55,13 @@ class InvertOpenCLFilter(Filter):
         _prg.invert(_queue, (w, h, ch), None, buf, np.int32(w), np.int32(h), np.int32(ch))
         res = np.empty_like(flat)
         cl.enqueue_copy(_queue, res, buf)
-        return res.reshape((h, w, ch))
+        out = res.reshape((h, w, ch))
+        if out.dtype != np.uint8:
+            out = out.astype(np.uint8)
+        if out.shape[2] > 3:
+            out = out[:, :, :3]
+        out = np.ascontiguousarray(out)
+        return out
 
     def get_name(self):
         return "Invert (OpenCL)"
