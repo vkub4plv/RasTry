@@ -34,6 +34,8 @@ from functools import partial
 from gui.widgets import ScaledLabel
 import resources.resources_rc
 
+from PIL import Image
+
 from core.image_document import ImageDocument
 from core.filter_base import FilterFactory
 from core.history_manager import HistoryManager
@@ -52,6 +54,7 @@ class MainWindow(QMainWindow):
         """
         super().__init__()
         self.setWindowTitle("RasTry")
+        self.setWindowIcon(QIcon(":/icons/app-icon.png"))
 
         # Load and apply custom fonts (Facade pattern for style)
         QFontDatabase.addApplicationFont(":/fonts/Inter.ttf")

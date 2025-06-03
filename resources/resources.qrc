@@ -1,5 +1,7 @@
 <RCC>
   <qresource prefix="/">
+    <file>icons/app-icon.ico</file>
+    <file>icons/app-icon.png</file>
     <file>icons/folder.png</file>
     <file>icons/up-arrow.png</file>
     <file>icons/down-arrow.png</file>
